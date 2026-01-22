@@ -1,0 +1,915 @@
+---
+title: "IS302_Project - Predictive Analysis on Cardiovascular Disease Dataset"
+author: |
+  Shreshtha Sharma (S11220274)  
+  ByungMin Hyun (S11187414)  
+  Dohyun Park (S11183653)  
+  Rishav Shah (S11214372)  
+  Kishen Prasad (S11224206)
+output:
+  html_document:
+    theme: readable
+    toc: true
+    toc_depth: 3
+    code_folding: hide
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## 1.0 Introduction
+
+Cardiovascular diseases happen to be among the leading causes of death worldwide, causing approximately millions of deaths yearly. The advancement of common unhealthy lifestyle practices like poor diet, smoking, stress, and a low number of healthy exercise practices has brought about a growth in the number of CVD cases, particularly in major developing countries. Immediately detecting people who might be at risk can highly reduce mortality rates through timely intervention and changes in lifestyle for precautionary healthcare. However, traditional diagnostic strategies usually depend on major clinical verdicts or remote indicators, which may not be able to seize the compound, numerous types of cardiovascular diseases.
+
+Predictive analytics allows an innovative, data-driven approach to understanding and forecasting cardiovascular risk. Big datasets containing demographic, behavioural, and medical information, like age, gender, cholesterol levels, blood pressure, and glucose, are examined by utilising machine learning models to discover hidden patterns and relationships that might be apparent to the doctor. Similar insights will aid healthcare professionals to make informed decisions, improve accuracy in diagnosis, and prioritise patients in order of significance.
+
+Several studies have discovered the use of machine learning (ML) and data mining methods during the early detection of heart disease due to its multifactorial nature, consisting of blood pressure, cholesterol, diabetes, and lifestyle decisions. Researchers have performed different ML algorithms like Naive Bayes, Logistic Regression, Random Forest, Support Vector Machine (SVM), and Neural Networks in order to classify and forecast cardiovascular disease results with assured accuracy levels, usually going over 85%. Such models have demonstrated enhancing the discovery of critical predictors like age, gender, blood pressure, cholesterol and smoking habits, allowing early testing and more personalised cautious tactics. Neural network-based models have shown larger performance because of their ability to seize compound, non-linear relationships with risk factors. However, scoring consistent outcomes across diverse datasets is still a difficulty, focusing on the requirement for robust preprocessing and validation. Overall, the implementation of ML methods into cardiovascular prediction systems demonstrates vital potential for aiding clinical decision-making and lowering death rates from heart-related diseases.(Almustafa, 2020).
+
+The project aims to focus on the development and performance evaluation of predictive models, which can gauge the possibility of an individual developing cardiovascular disease. Specifically, this study is supposed to preprocess data from a publicly available dataset, applying many supervised learning algorithms such as, but not limited to, Logistic Regression, Random Forest, and XGBoost, contrast their performance particularly in terms of overall accuracy, precision, recall, and F1-score, and pinpoint the greatest working model. Its major aim is to discover which models perform greater and can be utilised as a dependent tool for early discovery and prevention of cardiovascular diseases.
+
+This predictive analysis will additionally contribute to the academic understanding and will also be of practical use in the healthcare sector. Accurate risk prediction allows hospital and medical workers to take up cautious measures, lower healthcare costs, and promote precautionary medicine for enhancing quality of life and lowering the worldwide burden of cardiovascular disease.
+
+## Literature review 
+
+Machine learning is one of the most useful tools for predicting cardiovascular disease (CVD), it provides larger accuracy and adaptability when compared with traditional diagnostic tactics. Asif et al. (2021) performed a comprehensive comparative analysis utilizing algorithms like J48, Logistic Model Tree (LMT), Random Forest (RF), Support Vector Machine (SVM), K-Nearest Neighbors (KNN), Naïve Bayes (NB), and Gradient Boosting (GB). Their outcome illustrated that ensemble and hybrid models outperformed individual classifiers, with accuracy rates soaring up to 90% using ensemble hard voting and 88.4% utilizing the Hybrid Random Forest with Linear Model (HRLM). Such findings highlight the effectiveness of fusing many algorithms to improve forecast performance and clinical decision aid.
+
+In similar context, Haq et al. (2018) suggested a hybrid intelligent framework that implemented Logistic Regression, KNN, Artificial Neural Network (ANN), SVM, Decision Tree, Naïve Bayes, and Random Forest models or heart disease prediction. Feature selection tactics was applied like Relief, mRMR, and LASSO to discover the most influential attributes, enhancing classification accuracy. The system had gained up to 91.10% accuracy with s hybrid ANN-Fuzzy AHP model, illustrating the advantage of implementing neural and fuzzy logic tactics. Initial research conducted by Detrano et al., Gudadhe et al., and Palaniappan and Awang also aided the usage of logistic regression, multilayer perceptron, and ANN models, with reports of accuracy levels between 77% and 89%, further validating the potential of machine learning in medical diagnostics.
+
+Moreover, Quesada et al. (2019), examined the predictive capacity of 15 machine learning techniques in large-scale cohort study consisting about 38,527 patients from the Spanish ESCARVAL RISK database. The findings discovered that machine learning models like Quadratic Discriminant Analysis, Naïve Bayes, and Neural Networks better performed compared to traditional cardiovascular risk assessment tools such as REGICOR and SCORE scales. Largest working algorithm gained an area under the curve (AUC) of 0.7086, showing it was 7% higher compared to conventional techniques, proving ultimately superior predictive capacity, sensitivity, and specificity. This study emphasizes the clinical potential of machine learning towards more accurate cardiovascular risk stratification and the requirement to implement these methods into future diagnostic projects.
+
+Overall, these researches prove that machine learning, particularly when fused with hybrid and ensemble tactics, can vitally improve cardiovascular disease forecast. These models not only enhance diagnostic accuracy but also allows the growth of intelligent medical decision aid systems for early indications and prevention of heart problems (Asif et al., 2021; Haq et al., 2018; Quesada et al., 2019). 
+
+Asif, M. A. A. R., Nishat, M. M., Faisal, F., Dip, R. R., Udoy, M. H., Shikder, M. F., & Ahsan, R. (2021). Performance Evaluation and Comparative Analysis of Different Machine Learning Algorithms in Predicting Cardiovascular Disease. Engineering Letters, 29(2). 
+
+### 2.0 Packages Required 
+
+The following R packages are required for this project.  
+They are installed (if missing) and loaded silently to ensure reproducibility.
+
+```{r load-packages, message=FALSE, warning=FALSE}
+# --- 0. Clear workspace and load libraries ---
+rm(list = ls())
+
+# Install and load required libraries
+packages <- c("tidyverse", "caret", "rpart", "randomForest",
+              "rpart.plot", "pROC", "cluster", "factoextra", "gridExtra")
+
+# Install any missing packages
+installed <- rownames(installed.packages())
+for (p in packages) if (!p %in% installed) install.packages(p, dependencies = TRUE)
+
+# NOTE: RWeka requires Java (JDK) to run properly.
+# Please download and install the latest JDK (e.g., from Oracle or OpenJDK),
+# then replace the path below with your own local Java installation directory.
+# Load all packages silently (suppress startup messages and warnings)
+suppressPackageStartupMessages({
+  Sys.setenv(JAVA_HOME = "C:/Users/krish/Downloads/jdk-25_windows-x64_bin/jdk-25.0.1")#replace with own path 
+  library(rJava)
+  library(RWeka)
+  library(tidyverse)
+  library(caret)
+  library(rpart)
+  library(randomForest)
+  library(rpart.plot)
+  library(pROC)
+  library(cluster)
+  library(factoextra)
+  library(gridExtra)
+})
+
+```
+
+| **Package** | **Description** |
+|--------------|----------------|
+| **Tidyverse** |  A collection of R packages such as:<br>• Data import – *readr*<br>• Data visualization – *ggplot2*<br>• Data wrangling – *dplyr*<br>• Functional programming – *purrr* |
+| **Caret** | Performs classification and regression training. Used to train and test machine-learning models. |
+| **RWeka** | Provides an interface to Weka; includes tools for preprocessing, visualization, and rule-based modeling. |
+| **rpart** | Implements recursive partitioning for decision-tree and regression models. |
+| **randomForest** | Builds ensemble tree models for classification and regression. |
+| **rpart.plot** | Visualizes decision trees created using rpart. |
+| **pROC** | Plots ROC curves and computes AUC. |
+| **cluster** | Provides functions for clustering|
+| **factoextra** | Visualizes clustering and has easy-to-read graphs. |
+| **gridExtra** | Arranges multiple plots or tables into a single layout for clean visualization. |
+
+## 3.0 Data Preparation
+Data preparation is a fundamental core for data analytics which typically means you would transform raw, unfiltered data into a data that is cleaned and more organized. This process is crucial as it would lay down the foundations for more meaningful insights extracted from the filtered data.
+
+###3.1 Source of the Dataset
+The original dataset obtained from Kaggle [- Cardiovascular Disease Dataset](https://www.kaggle.com/datasets/sulianova/cardiovascular-disease-dataset). is based on cardiovascular disease for the purpose of detecting whether a patient has a presence or absence of cardiovascular disease using a list of factors that can help detect it. The dataset consists of 12 columns where 11 of them are for independent variables and one feature being the dependent variable. With that, it consists of 70000 rows of data of patients for each column, thus providing more information to identify if they have cardiovascular disease or not. However, our dataset does not contain any missing values.
+
+### 3.2 Source Dataset Description
+Below is the short summary of the features that exists in the original dataset:
+Below is the short summary of the features that exist in the original dataset:
+
+| **Feature Name**     | **Data Type**       | **Description**                                              | **Remarks**                            |
+|-----------------------|--------------------|--------------------------------------------------------------|----------------------------------------|
+| Age                  | Integer (days)     | Patient’s age in days                                        | Converted to years for better clarity  |
+| Height               | Integer (cm)       | Patient’s height                                             | Used for BMI variable                  |
+| Weight               | Float (kg)         | Patient’s weight                                             | Used for BMI variable                  |
+| Gender               | Categorical        | Patient’s gender (Male/Female)                               | Converted to factor                    |
+| Systolic BP          | Integer            | Upper Blood Pressure                                         | Used for BP category                   |
+| Diastolic BP         | Integer            | Lower Blood Pressure                                         | Used for BP category                   |
+| Cholesterol          | Ordinal            | Cholesterol level                                            | Converted to ordered factor            |
+| Glucose              | Ordinal            | Blood glucose level                                          | Converted to ordered factor            |
+| Smoking              | Binary             | Patient smokes or not                                        | Converted to factor                    |
+| Alcohol Intake       | Binary             | Patient drinks alcohol or not                                | Converted to factor                    |
+| Physical Activity    | Binary             | Patient exercises or not                                     | Converted to factor                    |
+| Cardio               | Binary             | Presence or absence of cardiovascular disease (target)       | Target variable                        |
+
+##3.3 Data Preparation
+Below are the logical steps taken for data preparation:
+
+1.Importing a Dataset into R Studio 
+The dataset “cardio_train.csv” was imported into R Studio using the “read.csv ()” operator that would read our dataset and use the comma as a separator
+```{r}
+# --- 1. Import data ---
+# Adjust path as needed; the file uses semicolon separator
+cardio <- read.csv("cardio_train.csv", sep = ";", stringsAsFactors = FALSE)
+```
+
+2.Convert the units of the Age attribute from Days to Years 
+```{r}
+# --- 2. Initial data cleaning / convert units ---
+# Convert age from days to years (keep decimal)
+cardio <- cardio %>% mutate(age = age / 365)
+```
+
+3.Handling the Outliers for Height and Weight values
+This is done to remove any extreme values affecting the models ability to generalize accurately and improve its reliability
+
+```{r}
+cardio <- cardio %>%
+  mutate(
+    height = as.numeric(height),
+    weight = as.numeric(weight)
+  ) %>%
+  mutate(
+    height = case_when(
+      height < 130 ~ median(height[height >= 130 & height <= 200], na.rm = TRUE),
+      height > 200 ~ median(height[height >= 130 & height <= 200], na.rm = TRUE),
+      TRUE ~ height
+    ),
+    weight = case_when(
+      weight < 40 ~ median(weight[weight >= 40 & weight <= 170], na.rm = TRUE),
+      weight > 170 ~ median(weight[weight >= 40 & weight <= 170], na.rm = TRUE),
+      TRUE ~ weight
+    )
+  )
+```
+4. Handle Extreme values and Clean the variable Systolic and Diastolic blood pressure 
+Systolic blood pressure and Diastolic blood pressure would require cleaning as outliers are present among their values. These values tend to contain either negative or extremely high values which could impact our statistical model and their performance while displaying skewed results. 
+
+```{r}
+# Blood pressure cleaning:
+# - fix possible factor/unit mistakes (e.g., extra zeros)
+# - convert negative to absolute if clearly sign error
+cardio <- cardio %>%
+  mutate(
+    ap_hi = as.numeric(ap_hi),
+    ap_lo = as.numeric(ap_lo)
+  ) %>%
+  mutate(
+    ap_hi = case_when(
+      ap_hi > 10000 ~ ap_hi / 100,   # e.g., 120000 -> 1200? conservative rule used in original script
+      ap_hi > 500   ~ ap_hi / 10,    # e.g., 1200 -> 120
+      ap_hi < 0     ~ abs(ap_hi),    # negative entered
+      ap_hi < 70    ~ median(ap_hi[ap_hi >= 70 & ap_hi <= 250], na.rm = TRUE),
+      ap_hi > 250   ~ median(ap_hi[ap_hi >= 70 & ap_hi <= 250], na.rm = TRUE),
+      TRUE ~ ap_hi
+    ),
+    ap_lo = case_when(
+      ap_lo > 5000 ~ ap_lo / 100,
+      ap_lo > 500  ~ ap_lo / 10,
+      ap_lo < 0     ~ abs(ap_lo),
+      ap_lo < 40    ~ median(ap_lo[ap_lo >= 40 & ap_lo <= 150], na.rm = TRUE),
+      ap_lo > 150   ~ median(ap_lo[ap_lo >= 40 & ap_lo <= 150], na.rm = TRUE),
+      TRUE ~ ap_lo
+    )
+  )
+```
+___Before and After___
+```{r}
+# --- Visualize Outliers Before and After Cleaning ---
+
+# Reload raw data for comparison
+raw <- read.csv("cardio_train.csv", sep = ";", stringsAsFactors = FALSE)
+raw$age <- raw$age / 365
+
+# Set up plotting area: 2 rows, 4 columns (Height, Weight, ap_hi, ap_lo)
+par(mfrow = c(2, 4))
+
+# BEFORE CLEANING
+boxplot(raw$height, main = "Height (Before)", col = "skyblue", horizontal = TRUE)
+boxplot(raw$weight, main = "Weight (Before)", col = "skyblue", horizontal = TRUE)
+boxplot(raw$ap_hi, main = "Systolic BP (Before)", col = "skyblue", horizontal = TRUE)
+boxplot(raw$ap_lo, main = "Diastolic BP (Before)", col = "skyblue", horizontal = TRUE)
+
+# AFTER CLEANING
+boxplot(cardio$height, main = "Height (After)", col = "steelblue", horizontal = TRUE)
+boxplot(cardio$weight, main = "Weight (After)", col = "steelblue", horizontal = TRUE)
+boxplot(cardio$ap_hi, main = "Systolic BP (After)", col = "steelblue", horizontal = TRUE)
+boxplot(cardio$ap_lo, main = "Diastolic BP (After)", col = "steelblue", horizontal = TRUE)
+
+# Reset layout
+par(mfrow = c(1, 1))
+```
+
+5. New Feature engineering of BMI 
+Introduction to feature engineering that would form a new feature called BMI. BMI is an important health indicator for cardiovascular disease in terms of its identification so using this new attribute would provide a better detection for the presence or absence of cardiovascular disease. This is done after the cleaning of Height and Weight attributes.
+
+```{r}
+# --- 3. Recompute BMI after height/weight cleaning ---
+cardio <- cardio %>%
+  mutate(bmi = weight / ((height / 100) ^ 2))
+```
+6.Create blood pressure category (bp) 
+Systolic and Diastolic blood pressure will be categorized into four categories. The categories are Low, Normal, High, Other. This makes it easy for pattern detection as categories would help for better interpretability
+
+```{r}
+# --- 4. Create a clear blood-pressure category (bp) using both systolic & diastolic ---
+# Logic:
+# - "Low" when BOTH systolic < 100 AND diastolic < 65
+# - "Normal" when systolic in [100,139] AND diastolic in [65,89]
+# - "High" when systolic >= 140 OR diastolic >= 90
+# - "Other" catchall (rare) for anything else
+cardio <- cardio %>%
+  mutate(bp = case_when(
+    ap_hi < 100 & ap_lo < 65                     ~ "Low",
+    ap_hi >= 100 & ap_hi < 140 & ap_lo >= 65 & ap_lo < 90 ~ "Normal",
+    ap_hi >= 140 | ap_lo >= 90                   ~ "High",
+    TRUE                                         ~ "Other"
+  ))
+```
+7 .Convert the Categorical variables to Factor and Target to Factor 
+For attributes Gender, Smoking, Alcohol intake, and bp needs to be transformed from categorical to factor and setting clear factor labels with it. This is done so that these attributes can be used for modeling purposes with ease and convenient for R to use these factors for measurement.
+```{r}
+# --- 5. Convert categorical variables to factors and set clear factor levels ---
+# For modeling with caret and twoClassSummary, set target as "no"/"yes"
+cardio <- cardio %>%
+  mutate(
+    gender = factor(gender),   # keep original coding (document meaning separately)
+    smoke  = factor(smoke),
+    alco   = factor(alco),
+    active = factor(active),
+    bp     = factor(bp, levels = c("Low", "Normal", "High", "Other"))
+  )
+```
+8. Convert the attributes Cholesterol and Glucose to Ordinal factor
+The ordinal variables Cholesterol and Glucose have been converted from ordinal variables to ordered factors with levels specified that are 1, 2, 3. This is done for easier classification and pattern, trend detection for models.
+```{r}
+# Convert cardio target to factor with labels "no"/"yes" (0 -> no, 1 -> yes).
+# This ensures compatibility with caret's twoClassSummary and confusionMatrix positive="yes"
+cardio$cardio <- factor(ifelse(as.character(cardio$cardio) %in% c("1", "yes", "Y"), "yes", "no"),levels = c("no", "yes"))
+```
+9.Splitting Dataset into Training and Testing sets
+For our project, we have split the dataset into 70% for the training set and 30% for the testing set. This is done just so that our model is capable enough when it comes to its generalization ability and how well it performs on data it does not memorize and rather uses patterns and trends to evaluate. In conclusion, this just tests how reliable the model is with its predictive ability while reducing any bias that exists.
+
+```{r}
+# --- 8. Split data into train/test (do this BEFORE model building) ---
+set.seed(123)
+train_index <- createDataPartition(cardio$cardio, p = 0.7, list = FALSE)
+train <- cardio[train_index, ]
+test  <- cardio[-train_index, ]
+
+# Recompute BMI on train/test explicitly (safety)
+train <- train %>% mutate(bmi = weight / ((height / 100) ^ 2))
+test  <- test  %>% mutate(bmi = weight / ((height / 100) ^ 2))
+```
+
+10.Remove the rows that has Missing values if any
+Before unsupervised learning, we need to make sure that if there were any missing values, they would be removed.
+```{r}
+
+# --- 15. Unsupervised learning: K-means clustering (with diagnostics) ---
+
+# 15.0 Select variables for clustering (ensure variables exist)
+unsup_vars <- c("age", "bmi", "ap_hi", "ap_lo", "cholesterol", "gluc")
+unsup_vars <- unsup_vars[unsup_vars %in% names(cardio)]
+
+# 15.1 Prepare unsupervised data: convert ordered/factor to numeric and drop NA rows
+unsupervised_data <- cardio %>%
+  select(all_of(unsup_vars)) %>%
+  mutate_if(is.ordered, as.numeric) %>%
+  mutate_if(is.factor, as.numeric) %>%
+  na.omit()
+```
+### 3.4 Final Cleaned Dataset
+```{r}
+tibble(cardio)
+```
+From the above table using “tibble()”, it can be observed that age has been converted to years for better interpretability. Through feature engineering, we can see that bmi and bp features have been added to the new dataset and all the categorical variables are now type factor while cholesterol and gluc are ordinal factor. 
+
+
+### 3.5 Final Cleaned Dataset Summary  
+
+Below is the summary of the cleaned dataset after data preparation, cleaning, and feature selection have been completed:
+
+| **Feature** | **Data Type** | **Description** | **Ranges / Levels** | **Statistics / Frequency** |
+|--------------|---------------|-----------------|----------------------|-----------------------------|
+| **age** | Double (years) | Patient's age in years | 29 – 65 years | LQ = 48.39<br>Median = 53.98<br>Mean = 53.34<br>UQ = 58.43 |
+| **gender** | Factor | Patient’s gender | 1 – Male<br>2 – Female | 1 = 45,530<br>2 = 24,470 |
+| **height** | Double (cm) | Patient’s height | 130 – 200 cm | LQ = 159.0<br>Median = 165.0<br>Mean = 164.4<br>UQ = 170.0 |
+| **weight** | Double (kg) | Patient’s weight | 40 – 170 kg | LQ = 65.0<br>Median = 72.0<br>Mean = 74.21<br>UQ = 82.0 |
+| **ap_hi** | Double | Systolic (Upper) Blood Pressure | 70 – 240 mmHg | LQ = 120<br>Median = 120<br>Mean = 127<br>UQ = 140 |
+| **ap_lo** | Double | Diastolic (Lower) Blood Pressure | 40 – 150 mmHg | LQ = 80.0<br>Median = 80.0<br>Mean = 81.58<br>UQ = 90.0 |
+| **cholesterol** | Ordinal Factor | Cholesterol level | 1 – Normal<br>2 – Above Normal<br>3 – Well Above Normal | 1 = 52,385<br>2 = 9,549<br>3 = 8,066 |
+| **gluc** | Ordinal Factor | Blood Glucose Level | 1 – Normal<br>2 – Above Normal<br>3 – Well Above Normal | 1 = 59,479<br>2 = 5,190<br>3 = 5,331 |
+| **smoke** | Factor | Patient smokes or not | 0 – No<br>1 – Yes | 0 = 63,831<br>1 = 6,169 |
+| **alco** | Factor | Drinks alcohol or not | 0 – No<br>1 – Yes | 0 = 66,236<br>1 = 3,764 |
+| **active** | Factor | Regularly active or not | 0 – No<br>1 – Yes | 0 = 13,739<br>1 = 56,261 |
+| **bmi** | Double | Patient’s BMI index (using height & weight) | 13 – 86 kg/m² | LQ = 23.88<br>Median = 26.38<br>Mean = 27.48<br>UQ = 30.12 |
+| **bp** | Factor | Patient’s blood pressure category | Low<br>Normal<br>High<br>Other | Low = 884<br>Normal = 42,436<br>High = 24,588<br>Other = 2,092 |
+| **cardio** | Factor | Presence of cardiovascular disease | 0 – No<br>1 – Yes | No = 35,021<br>Yes = 34,979 |
+
+
+## 4.0 Exploratory Data Analysis
+### 4.1 Data Exploration Strategy
+The exploratory analysis aimed to uncover the non-obvious patterns that could influence cardiovascular disease (CVD) risk.
+
+Instead of plotting raw variables directly, several derived features (e.g.  BMI, Age in Years, Blood Pressure Category, etc) were created to reveal hidden relationships among physiological indicators.
+
+Data was also segmented (sliced) by demographic and lifestyle variables (e.g. gender, smoking, alcohol consumption, and activity level) to identify group-specific risk factors.
+
+### 4.2 Derived Features and Transformations
+
+| **Feature**       | **Description**                                                                                         |
+|--------------------|---------------------------------------------------------------------------------------------------------|
+| **Age in Years**   | Converts age from days to years to provide a more interpretable scale for age-related analysis.         |
+| **Age in Groups**  | Categorizes individuals into age brackets (20–70 years) to identify which age groups have higher CVD prevalence. |
+| **BMI**            | Represents body fatness and obesity level, which are major contributors to CVD risk.                   |
+| **Blood Pressure** | Transformed into categorical groups (High, Medium, Low, Other) to highlight hypertension stages.        |
+| **Pulse Pressure** | Represents the difference between systolic (ap_hi) and diastolic (ap_lo) blood pressure (ap_hi - ap_lo). |
+
+###4.3 Visual Findings
+___4.3.1 Age and CVD Prevalence___
+
+```{r}
+cardio <- cardio %>%
+  mutate(age_group = cut(age, breaks = c(20, 30, 40, 50, 60, 70), right = FALSE))
+
+ggplot(cardio, aes(x = age_group, fill = cardio)) +
+  geom_bar(position = "fill") +
+  scale_fill_manual(
+    values = c("skyblue", "steelblue"),  
+    labels = c("No CVD", "CVD"),
+    name = "Cardiovascular Disease"
+  ) +
+  labs(
+    title = "CVD Proportion by Age Group",
+    x = "Age Group",
+    y = "Proportion"
+  ) +
+  scale_y_continuous(labels = scales::percent_format()) +
+  theme_minimal()
+```
+
+___Finding:___
+The proportion of individuals diagnosed with cardiovascular disease (CVD) increases sharply with age. 
+While individuals under 40 show relatively low CVD prevalence (less than 25%),  the risk rises significantly for those aged 50 and above. In the 60~70 group, nearly two-thirds of individuals have CVD, indicating a strong age-related effect.
+
+___4.3.2 Distribution of CVD Across Derived Blood Pressure Categories.___
+
+```{r}
+ggplot(cardio, aes(x = bp, fill = cardio)) +
+  geom_bar(position = "fill") +
+  scale_fill_manual(
+    values = c("skyblue", "steelblue"),
+    labels = c("No CVD", "CVD"),
+    name = "Cardiovascular Disease"
+  ) +
+  labs(
+    title = "CVD Proportion by Blood Pressure Level",
+    x = "Blood Pressure Category",
+    y = "Proportion"
+  ) +
+  theme_minimal()
+```
+
+___Finding:___
+Over 75% of individuals in the “High” category were diagnosed with CVD, showing a strong monotonic increase between blood pressure and the CVD prevalence.
+
+
+### 4.3.3 Correlation Among Continuous Variables
+```{r}
+# Create Pulse Pressure (difference between systolic and diastolic)
+cardio <- cardio %>%
+  mutate(pp = ap_hi - ap_lo)
+
+# Now select numeric variables for correlation analysis
+num_vars <- cardio %>% select(age, bmi, ap_hi, ap_lo, pp)
+
+# Load corrplot (only if not already installed)
+if (!require("corrplot")) install.packages("corrplot", repos = "https://cloud.r-project.org")
+library(corrplot)
+
+# Plot correlation matrix
+corrplot(cor(num_vars), method = "color", tl.cex = 0.8)
+
+```
+
+The correlation matrix below illustrates the linear relationships among key continuous variables - age, BMI, systolic blood pressure (ap_hi), diastolic blood pressure (ap_lo), and pulse pressure (pp).
+
+___Finding:___
+The matrix demonstrated that blood pressure components are tightly connected, while derived features such as BMI and pulse pressure exhibit interpretable yet independent contributions to cardiovascular strain. This highlights the importance of including clinically meaningful transformations in predictive modeling.
+
+### 4.4 Comparative Summary table
+___4.4.1 Continuous Variable___
+```{r}
+t.test(age ~ cardio, data = cardio)
+t.test(bmi ~ cardio, data = cardio)
+t.test(pp ~ cardio, data = cardio)
+```
+
+```{r}
+# Create the comparative summary table
+t_test_summary <- data.frame(
+  Variable = c("Age (years)", "BMI", "Pulse Pressure"),
+  `No CVD (Mean)` = c(51.73048, 26.47594, 41.49971),
+  `CVD (Mean)` = c(54.95017, 28.48735, 49.42488),
+  Difference = c("+3.21969", "+2.01141", "+7.92517"),
+  `p-value` = c("< 2.2e-16", "< 2.2e-16", "< 2.2e-16"),
+  Observation = c(
+    "Older individuals are significantly more likely to have CVD.",
+    "Individuals with higher BMI show greater CVD prevalence, suggesting obesity and excess body fat are key contributors to cardiovascular risk.",
+    "Individuals with CVD have substantially higher pulse pressure, indicating increase in arterial stiffness and cardiac workload associated with disease presence."
+  )
+)
+
+# Display neatly in your knitted report
+knitr::kable(
+  t_test_summary,
+  caption = "Comparative Summary of Continuous Variables",
+  align = "c"
+)
+```
+
+### 4.4.2 Categorical Variable 
+```{r}
+chisq.test(table(cardio$gender, cardio$cardio))
+chisq.test(table(cardio$bp, cardio$cardio))
+chisq.test(table(cardio$cholesterol, cardio$cardio))
+chisq.test(table(cardio$gluc, cardio$cardio))
+chisq.test(table(cardio$smoke, cardio$cardio))
+chisq.test(table(cardio$alco, cardio$cardio))
+chisq.test(table(cardio$active, cardio$cardio))
+```
+```{r}
+# --- Chi-Square Test Summary Table ---
+chi_square_summary <- data.frame(
+  Variable = c("Gender", "Blood Pressure", "Cholesterol", "Glucose", 
+               "Smoke", "Alcohol Consumption", "Active"),
+  X2 = c(4.5695, 12404, 3423.4, 586.91, 16.678, 3.6965, 88.801),
+  `Degrees of Freedom (df)` = c(1, 3, 2, 2, 1, 1, 1),
+  `p-value` = c("0.03255", "< 2.2e-16", "< 2.2e-16", "< 2.2e-16", 
+                "4.429e-05", "0.05453", "< 2.2e-16"),
+  Interpretation = c(
+    "Significant but weak association — males are slightly more likely to develop CVD.",
+    "Very strong association — CVD prevalence increases sharply in the 'High' category.",
+    "Strong association — higher cholesterol levels are strongly linked to higher CVD risk.",
+    "Significant association — elevated blood glucose correlates with increased CVD cases.",
+    "Moderate association — smokers are more likely to have CVD than non-smokers.",
+    "Not statistically significant — alcohol consumption shows no strong relationship with CVD in this dataset.",
+    "Strong negative association — physically active individuals have a lower risk of CVD."
+  )
+)
+
+knitr::kable(
+  chi_square_summary,
+  caption = "Chi-Square Test Summary for Categorical Variables",
+  align = "c"
+)
+```
+
+## 4.5 Summary of Key Findings 
+The exploratory analysis revealed that the prevalence of cardiovascular disease increases markedly with age and high blood pressure, reinforcing established medical evidence. Individuals aged 50 and above showed nearly double the CVD rate of younger age groups, indicating age as a primary risk factor. Moreover, individuals with higher BMI values showed a significant rise in CVD cases, highlighting the contribution of obesity to the disease.
+
+___Strong Predictors___ - age, blood pressure, cholesterol levels, and pulse pressure.
+___Moderate Predictors___ - BMI, glucose level, and physical activity.
+___Weak / Non-significant Predictors___ - gender, smoking status, and alcohol consumption.
+
+## 5.0 Substantive Data Analysis 
+
+In the study, both supervised and unsupervised learning techniques were used.
+
+Since the target variable “cardio” is binary (1 = Y / 0 = N), the following four techniques are used for supervised learning:
+
+___Logistic Regression___
+To predict the probability of having cardiovascular disease using continuous and categorical predictors.
+
+___Decision Tree___
+To build interpretable rules that describe health indicators related to cardiovascular disease risk.
+
+___PART Model___
+To clearly interpret by combining decision trees and rule learning.
+
+___Random Forest___
+To achieve high predictive accuracy and assess the importance of variables through ensemble learning.
+
+Each supervised model predicts the probability of cardiovascular disease and is evaluated using ROC-AUC, accuracy, sensitivity and specificity to compare their predictive performance.
+
+Also, K-means clustering was applied to group individuals with similar health characteristics. This method shows groups or patterns in the population and allows us to explore if certain clusters show higher cardiovascular risk.
+
+
+### 5.1Research Questions
+The research investigates how health indicators and lifestyle factors influence the risk of cardiovascular disease. The key questions are:
+
+___1. Does the risk of cardiovascular disease increase with age?___
+
+Hypothesis: Older individuals have a higher likelihood of developing cardiovascular disease due to physiological aging, which increases blood pressure and cholesterol levels.
+
+Logistic Regression is appropriate for testing this hypothesis, as it models the probability of cardiovascular disease occurrence based on continuous predictors such as age, while allowing interpretation of the strength and direction of the effect.
+
+___2.Does a multivariate model that includes age, blood pressure, cholesterol, BMI, and lifestyle variables predict cardiovascular disease more accurately than a single-variable model?___
+
+Hypothesis: A multivariate model that includes several health indicators will outperform single variable models in predictive accuracy.
+
+Logistic Regression, decision tree, PART and random forest models were used with multiple predictors such as age, blood pressure, BMI and cholesterol. These multivariate models allow testing joint and non-linear effects of multiple health factors on cardiovascular disease risk.
+
+___3.Do features that have been derived, such as BMI and blood pressure improve the prediction accuracy more than raw features?___
+
+Hypothesis: Derived features like BMI and blood pressure provide better predictive power since they summarize complex health patterns than raw measurements.
+
+___4.Do certain variables such as Age, BMI, Blood pressure, cholesterol levels and lifestyle play a higher role in predicting the risk of getting a cardiovascular disease?___
+
+Hypothesis: Variables such as age, blood pressure and cholesterol are expected to be stronger predictions of cardiovascular disease than lifestyle factors.
+
+Random forest feature importance and logistic regression coefficients are analysed to rank variables by their predictive contribution, allowing identification of the most influential health factors in cardiovascular disease prediction.
+
+___5.0 Can individuals be grouped into distinct cardiovascular risk profiles using clustering?___
+
+Hypothesis: The population can be divided into distinct groups based on health indicators 
+
+K-means clustering is used to identify natural groupings among individuals to visualise underlying patterns in health profiles and supports exploratory insights into different cardiovascular risk categories.
+
+### 5.2 Expected Outcomes
+
+The dataset we used contains various health indicators and lifestyle variables that are likely relevant to cardiovascular disease. This analysis used the following features:
+
+__Age__: A continuous variable that represents the participant’s age.
+
+__Gender__: A binary variable that represents the participant’s gender.
+
+__BMI__: Derived variable calculated with height and weight.
+
+__Blood Pressure__: Derived with systolic and diastolic values.
+
+__Cholesterol and Glucose__: Metabolic indicators that might affect cardiovascular and metabolic health.
+
+__Lifestyle__: Variables that are likely to influence the cardiovascular system, including smoking status, alcohol consumption and physical activity.
+
+Since cardiovascular disease involves conditions that affect the heart or blood vessels, several expectations were made prior to analysis.
+
+Firstly, older individuals are expected to have a higher risk of cardiovascular disease. Secondly, males are generally expected to show higher risk than females. With higher BMI, blood pressure, cholesterol and glucose levels are also expected to significantly increase the likelihood of cardiovascular disease. Finally, unhealthy lifestyle factors such as smoking status and alcohol consumption are expected to increase risk, while physical activity is expected to reduce it.
+
+### 5.3 Supervised Model Training and Evaluation 
+```{r}
+# --- Logistic Regression Model ---
+log_model <- glm(cardio ~ age + gender + bmi + ap_hi + ap_lo + cholesterol + gluc + smoke + alco + active,
+                 data = train, family = "binomial")
+
+log_pred_prob <- predict(log_model, newdata = test, type = "response")
+log_pred_class <- ifelse(log_pred_prob > 0.5, "yes", "no") %>% factor(levels = c("no", "yes"))
+
+# Confusion Matrix for Logistic Regression
+conf_log <- confusionMatrix(log_pred_class, test$cardio, positive = "yes")
+cat("Confusion Matrix - Logistic Regression:\n")
+print(conf_log)
+
+# ROC-AUC
+log_roc <- roc(response = test$cardio, predictor = log_pred_prob, levels = c("no", "yes"))
+cat("AUC (Logistic Regression):", auc(log_roc), "\n\n")
+# --- ROC Curve Visualization for Logistic Regression ---
+
+```
+
+```{r}
+# --- Decision Tree ---
+# Define training control for caret
+ctrl <- trainControl(method = "cv", number = 5, 
+                     classProbs = TRUE, summaryFunction = twoClassSummary)
+
+# Set tuning grid for rpart (complexity parameter)
+rpart_grid <- expand.grid(cp = seq(0.001, 0.05, length = 10))
+
+# Train Decision Tree model
+tree_model <- caret::train(
+  cardio ~ age + gender + bmi + ap_hi + ap_lo + cholesterol + gluc + smoke + alco + active,
+  data = train,
+  method = "rpart",
+  metric = "ROC",
+  trControl = ctrl,
+  tuneGrid = rpart_grid
+)
+
+# Visualize tree
+rpart.plot(tree_model$finalModel, type = 4, extra = 104, fallen.leaves = TRUE,
+           box.palette = c("skyblue", "steelblue"), main = "Decision Tree for CVD Prediction")
+
+# Evaluate model
+tree_pred_prob <- predict(tree_model, newdata = test, type = "prob")[, "yes"]
+tree_pred_class <- predict(tree_model, newdata = test)
+
+conf_tree <- confusionMatrix(tree_pred_class, test$cardio, positive = "yes")
+print(conf_tree)
+
+tree_roc <- roc(response = test$cardio, predictor = tree_pred_prob)
+cat("AUC (Decision Tree):", auc(tree_roc), "\n\n")
+
+```
+
+```{r}
+# --- PART Model ---
+part_model <- PART(cardio ~ age + gender + bmi + ap_hi + ap_lo + cholesterol + gluc + smoke + alco + active,
+                   data = train)
+part_pred_class <- predict(part_model, newdata = test)
+
+# Confusion Matrix for PART
+conf_part <- confusionMatrix(part_pred_class, test$cardio, positive = "yes")
+cat("Confusion Matrix - PART Model:\n")
+print(conf_part)
+
+# ROC-AUC
+part_pred_prob <- predict(part_model, newdata = test, type = "prob")[, "yes"]
+part_roc <- roc(response = test$cardio, predictor = part_pred_prob, levels = c("no", "yes"))
+cat("AUC (PART Model):", auc(part_roc), "\n\n")
+
+```
+
+```{r}
+# --- Random Forest Model ---
+rf_model <- randomForest(cardio ~ age + gender + bmi + ap_hi + ap_lo + cholesterol + gluc + smoke + alco + active,
+                         data = train, ntree = 200, mtry = 4, importance = TRUE)
+rf_pred_class <- predict(rf_model, newdata = test)
+
+# Confusion Matrix for Random Forest
+conf_rf <- confusionMatrix(rf_pred_class, test$cardio, positive = "yes")
+cat("Confusion Matrix - Random Forest:\n")
+print(conf_rf)
+
+# ROC-AUC
+rf_pred_prob <- predict(rf_model, newdata = test, type = "prob")[, "yes"]
+rf_roc <- roc(response = test$cardio, predictor = rf_pred_prob, levels = c("no", "yes"))
+cat("AUC (Random Forest):", auc(rf_roc), "\n\n")
+
+# Variable Importance Plot
+importance <- importance(rf_model)
+varImpPlot(rf_model,
+           main = "Variable Importance in Random Forest Model",
+           col = "steelblue",
+           pch = 19,
+           cex = 1.0,
+           n.var = min(10, nrow(importance))) # shows top 10
+
+```
+
+### 5.4 Unsupervised Learning (K-Means Clustering)
+A sample was chosen since 70k samples is too large and would halt during execution hence a smaller sample size was chosen. 
+
+```{r}
+### 5.5 Unsupervised Learning (K-Means Clustering)
+# A smaller sample is used to prevent memory issues since the original dataset has ~70,000 rows.
+
+# --- Step 1: Select key variables for clustering ---
+unsup_vars <- c("age", "bmi", "ap_hi", "ap_lo", "cholesterol", "gluc")
+
+# --- Step 2: Prepare and clean data for clustering ---
+# Convert categorical variables to numeric (if any), handle missing values, and retain only complete rows.
+unsupervised_data <- cardio %>%
+  select(all_of(unsup_vars)) %>%
+  mutate_if(is.factor, as.numeric) %>%
+  mutate_if(is.ordered, as.numeric) %>%
+  na.omit()
+
+# --- Step 3: Standardize the data ---
+# Scaling ensures all variables contribute equally to distance calculations.
+unsupervised_scaled <- scale(unsupervised_data)
+
+# --- Step 4: Determine optimal number of clusters (k) using the Elbow Method ---
+wss <- sapply(1:10, function(k) {
+  kmeans(unsupervised_scaled, centers = k, nstart = 25)$tot.withinss
+})
+plot(1:10, wss, type = "b", pch = 19, frame = FALSE,
+     xlab = "Number of Clusters (k)",
+     ylab = "Total Within-Cluster Sum of Squares",
+     main = "Elbow Method for Optimal k")
+
+# --- Step 5: Evaluate optimal k using the Silhouette Method ---
+# (Sampled to ~3,000 rows to avoid memory crashes)
+set.seed(123)
+n_total <- nrow(unsupervised_scaled)
+sample_size <- min(3000, n_total)
+samp_idx <- sample(seq_len(n_total), sample_size)
+unsup_samp <- unsupervised_scaled[samp_idx, ]
+
+sil_width <- sapply(2:10, function(k) {
+  km <- kmeans(unsup_samp, centers = k, nstart = 25)
+  ss <- silhouette(km$cluster, dist(unsup_samp))
+  mean(ss[, 3])
+})
+plot(2:10, sil_width, type = "b", pch = 19,
+     xlab = "Number of Clusters (k)",
+     ylab = "Average Silhouette Width",
+     main = "Silhouette Method for Optimal k (Sampled Data)")
+
+# --- Step 6: Fit the final K-Means model (choose k from plots) ---
+k_opt <- 3  # manually set optimal k (based on elbow/silhouette results)
+set.seed(123)
+kmeans_model <- kmeans(unsupervised_scaled, centers = k_opt, nstart = 25)
+
+# --- Step 7: Add cluster labels back to the main dataset ---
+clustered_data <- cardio %>%
+  mutate(cluster = factor(kmeans_model$cluster[complete.cases(unsupervised_data)]))
+
+# --- Step 8: Visualize clusters using PCA (2D representation) ---
+# Principal Component Analysis helps reduce multidimensional clustering results into two main components for easy visualization.
+pca <- prcomp(unsupervised_scaled)
+pca_df <- data.frame(pca$x[, 1:2], cluster = factor(kmeans_model$cluster))
+ggplot(pca_df, aes(x = PC1, y = PC2, color = cluster)) +
+  geom_point(alpha = 0.6) +
+  theme_minimal() +
+  labs(title = paste("K-Means Clustering (k =", k_opt, ")"),
+       x = "Principal Component 1", y = "Principal Component 2")
+
+# --- Step 9: Generate Cluster Summary (mean of each feature per cluster) ---
+cluster_summary <- unsupervised_data %>%
+  mutate(cluster = factor(kmeans_model$cluster)) %>%
+  group_by(cluster) %>%
+  summarise_all(mean, na.rm = TRUE)
+
+print(cluster_summary)
+
+# --- Step 10: Compare Clusters with Actual CVD Outcomes ---
+# This shows how clusters differ in terms of actual CVD prevalence
+cluster_compare <- cardio[complete.cases(cardio[unsup_vars]), ] %>%
+  mutate(cluster = kmeans_model$cluster) %>%
+  group_by(cluster) %>%
+  summarise(
+    Total = n(),
+    CVD_Cases = sum(cardio == "yes"),
+    CVD_Rate = round(mean(cardio == "yes") * 100, 2)
+  )
+
+knitr::kable(cluster_compare,
+             caption = "Cardiovascular Disease Rate per Cluster (%)",
+             align = "c")
+
+```
+
+### 5.5 Variable Manipulation and Transformation
+Several variables were manipulated and transformed to ensure consistent data quality and to improve model interpretability.
+
+___- Recording___
+Categorical variables such as Cholesterol, Glucose, Smoking status, Alcohol consumption and Physical activity were recorded into factors with labels. This recording allows statistical models such as logistic regression to interpret categorical variables correctly. 
+
+___- Dummy variable___
+Factor variables were automatically converted into dummy variables during modeling with the caret framework. 
+
+___- Transformation___
+Before unsupervised learning, continuous variables were standardized using “scale()” function. This process ensures equal contribution of all variables to the distance metrics used in clustering, preventing larger scale variables from affecting the results.
+
+___- Feature engineering___
+Derived variables were created to capture meaningful health indicators. For example, BMI was computed as weight divided by square of height divided by 100. 
+
+
+### 5.6 Statistical Testing 
+For the research, several statistical tests were conducted:
+```{r}
+# --- 1. Chi-Square Test of Independence ---
+# Test relationship between Blood Pressure Category and Cardiovascular Disease
+chi_bp <- chisq.test(table(cardio$bp, cardio$cardio))
+
+# Print Chi-square test result
+cat("Chi-square Test of Independence between Blood Pressure and Cardiovascular Disease:\n")
+print(chi_bp)
+
+# --- Interpretation ---
+# p-value < 0.05 → reject null hypothesis → significant association
+if (chi_bp$p.value < 0.05) {
+  cat("\nConclusion: Blood pressure category and cardiovascular disease status are significantly associated.\n")
+  cat("People in higher blood pressure categories are more likely to have cardiovascular disease.\n\n")
+} else {
+  cat("\nConclusion: No significant association found between blood pressure and cardiovascular disease.\n\n")
+}
+
+# --- 2. Model Performance Comparison ---
+# AUC values already calculated in earlier model sections
+auc_logistic <- auc(log_roc)
+auc_tree     <- auc(tree_roc)
+auc_part     <- auc(part_roc)
+auc_rf       <- auc(rf_roc)
+
+# Combine into a summary table
+auc_results <- data.frame(
+  Model = c("Logistic Regression", "Decision Tree", "PART", "Random Forest"),
+  AUC = round(c(auc_logistic, auc_tree, auc_part, auc_rf), 4)
+)
+
+# Display AUC summary
+knitr::kable(auc_results, caption = "Model ROC-AUC Comparison")
+
+# --- Simple Plot for Visual Comparison ---
+barplot(auc_results$AUC, names.arg = auc_results$Model,
+        col = "skyblue", ylim = c(0, 1),
+        main = "Model ROC-AUC Comparison",
+        ylab = "AUC (Area Under Curve)")
+abline(h = 0.8, col = "red", lty = 2)
+text(1:4, auc_results$AUC + 0.02, labels = auc_results$AUC)
+```
+
+### 5.7 Substantive Analysis and Interpretation
+Several interpretations were made with the following results:
+
+___1. Model Comparison for Supervised Learning___
+A logistic regression model using multiple predictors achieved a higher accuracy and ROC AUC compared to single-variable models. 
+
+```{r}
+# --- Compare single-variable logistic models vs multivariate logistic regression ---
+
+# Define the full multivariate model (already used later in caret)
+multi_model <- glm(cardio ~ age + gender + bmi + cholesterol + gluc + ap_hi + ap_lo + smoke + alco + active,
+                   data = train, family = binomial)
+
+# Define single-variable models for key predictors
+model_age <- glm(cardio ~ age, data = train, family = binomial)
+model_bmi <- glm(cardio ~ bmi, data = train, family = binomial)
+model_bp  <- glm(cardio ~ ap_hi, data = train, family = binomial)
+model_chol <- glm(cardio ~ cholesterol, data = train, family = binomial)
+
+# Predict probabilities on the test set
+pred_multi <- predict(multi_model, newdata = test, type = "response")
+pred_age   <- predict(model_age, newdata = test, type = "response")
+pred_bmi   <- predict(model_bmi, newdata = test, type = "response")
+pred_bp    <- predict(model_bp, newdata = test, type = "response")
+pred_chol  <- predict(model_chol, newdata = test, type = "response")
+
+# Compute AUC for each model
+auc_multi <- auc(test$cardio, pred_multi)
+auc_age   <- auc(test$cardio, pred_age)
+auc_bmi   <- auc(test$cardio, pred_bmi)
+auc_bp    <- auc(test$cardio, pred_bp)
+auc_chol  <- auc(test$cardio, pred_chol)
+
+# Combine results into a data frame
+auc_results <- data.frame(
+  Model = c("Multivariate", "Age only", "BMI only", "BP only", "Cholesterol only"),
+  AUC = c(auc_multi, auc_age, auc_bmi, auc_bp, auc_chol)
+)
+
+print(auc_results)
+```
+According to the AUC of single variable models versus multiple predictor models, multivariate model achieved a higher AUC. These results confirm the hypothesis “Does a multivariate model that includes age, blood pressure, cholesterol, BMI, and lifestyle variables predict cardiovascular disease more accurately than a single-variable model?”. 
+
+## 6.0 Summary
+### 6.1 Problem Statement Addressed Summary 
+
+The main aim of this project was to predict the risk of developing a cardiovascular disease (CVD). Cardiovascular disease continue to be one of the largest cause of death and is a global issue. The main analysis focused on developing simple machine learning models to predict cardiovascular diseases so that patients can take preventative measures.  
+
+### How the problem was addressed 
+In regards to addressing this problem of predicting cardiovascular disease, the dataset was obtained from kaggle and was studied. The dataset consists of over 70,000 records and 11 attributes such as age, gender, height, weight, blood pressure, cholesterol, and glucose levels. The data was transformed and cleaned so that missing and similar values could be removed, Body Mass Index (BMI) was calculated to illustrate weight-to-height ratio. Outliers were discovered and handled to better enhance model accuracy. Furthermore the dataset was split into training and testing tests, and many supervised machine learning models as well as an unsupervised models were utilized to forecast the chances of cardiovascular disease. Model performance was evaluated to decide which algorithm worked better in terms of predicting risk of cardiovascular disease.
+
+### 6.3 Summary of Insights
+
+From all the analysis that we have conducted we came to these key findings. The likelihood of developing cardiovascular disease increases greatly with increased age, high cholesterol, higher BMI (obesity) and high blood pressure. Those individuals that are physically active have a lower risk of having a cardiovascular disease. Smoking and Alcohol consumption show weaker relationships to cardiovascular disease. 
+
+### 6.4 EDA and Substantive Analysis 
+While conducting exploratory data analysis, the results from the predictive models had really good consistency together with the insights that were obtained during exploratory data analysis. Through EDA phase, we found out that the variable age, High blood pressure, cholesterol, and BMI have proven to be a strong indicator when it came to detecting the presence of cardiovascular disease, while other variables like smoking and alcohol were rather considered weaker indicators. This is evident through the use of the supervised models such as Logistic regression, PART, Decision Tree, and Random Forest where these models also confirmed that variable age, High blood pressure, cholesterol, and BMI are considered to be the most significant predictor. This can also be said for K-means clustering where it groups the individuals in terms of their high blood pressure and cholesterol into clusters that are considered high-risk. The EDA and the results from the models indicate that our findings reliable enough and the methods used were also correct. 
+
+### 6.5 Implications to the Consumer 
+The findings that were obtained through this study presented meaningful insights for healthcare professionals as well as the individuals too. The use of predictive model can be beneficial when it comes to the early identification of patients that have a higher risk for cardiovascular disease, therefore allows for a swift preventative intervention and adjustments to their lifestyle. This can also allow to advocate the importance of having a healthy lifestyle such as maintaining a healthy weight, regular exercise, and monitoring blood pressure and cholesterol especially for the general population. It can also help policymakers as the results obtained through data analytics would allow for the development of strategically placed public health campaigns and would also foster an effective way to allocate resources that would reduce any implications of cardiovascular disease.
+
+### 6.6 Limitations and Improvements 
+However, during our project there were some limitations discovered despite the robust performances from the models. The dataset was one of them as it did not represent different populations or even ethic groups. There were variables that were not included for instance medication use, diet, family history, and stress as some of these variables could influence the accuracy of our findings. Moreover, traditional machine-learning algorithm were used in this project. All of the mentioned limitations could be fixed through future improvements such as the use of advanced learning model like XGBoost, Gradient Boosting, or even Neutral networks, while integrating multiple datasets with a more diverse population. Also the model can be used for real-time predictions for clinics and public health monitoring through the development of the R shiny dashboard that can be interactive as well.
+
+## Reference 
+
+- Almustafa, K. M. (2020). Prediction of heart disease and classifiers’ sensitivity analysis. BMC Bioinformatics, 21(1), 278. https://doi.org/10.1186/s12859-020-03626-y
+
+- Almustafa, K. M. (2020). Predicting heart disease risk using machine learning: A comparative study of different supervised learning algorithms. Journal of Computer Science, 16(10), 1430–1441. https://doi.org/10.3844/jcssp.2020.1430.1441
+
+- Breiman, L. (2001). Random forests. Machine Learning, 45(1), 5–32. https://doi.org/10.1023/A:1010933404324
+
+- GeeksforGeeks. (2024, March 15). What are the Tidyverse packages in R language? https://www.geeksforgeeks.org/r-language/what-are-the-tidyverse-packages-in-r-language/
+
+- Han, J., Kamber, M., & Pei, J. (2011). Data mining: Concepts and techniques (3rd ed.). Morgan Kaufmann.
+
+- Haq, A. U., Li, J. P., Memon, M. H., Nazir, S., & Sun, R. (2018). A hybrid intelligent system framework for the prediction of heart disease using machine learning algorithms. Mobile Information Systems, 2018(1), 3860146. https://onlinelibrary.wiley.com/doi/full/10.1155/2018/3860146
+
+- Hornik, K., Buchta, C., & Zeileis, A. (2009). RWeka: An R interface to Weka [R package]. Comprehensive R Archive Network (CRAN). https://cran.r-project.org/web/packages/RWeka/index.html
+
+- Kuhn, M. (2024). The caret package [Vignette]. Comprehensive R Archive Network (CRAN). https://cran.r-project.org/web/packages/caret/vignettes/caret.html
+
+- Kuhn, M., & Johnson, K. (2013). Applied predictive modeling. Springer. https://doi.org/10.1007/978-1-4614-6849-3
+
+- Quesada, J. A., Lopez‐Pineda, A., Gil‐Guillén, V. F., Durazo‐Arvizu, R., Orozco‐Beltrán, D., López-Domenech, A., & Carratalá‐Munuera, C. (2019). Machine learning to predict cardiovascular risk. International Journal of Clinical Practice, 73(10), e13389. https://onlinelibrary.wiley.com/doi/abs/10.1111/ijcp.13389
+
+- Quinlan, J. R. (1993). C4.5: Programs for machine learning. Morgan Kaufmann.
+
+- Suliánova, V. (2019). Cardiovascular Disease Dataset [Data set]. Kaggle. https://www.kaggle.com/datasets/sulianova/cardiovascular-disease-dataset
+
+- Therneau, T., Atkinson, B., & Ripley, B. (2024). rpart: Recursive partitioning and regression trees [R package]. Comprehensive R Archive Network (CRAN). https://cran.r-project.org/web/packages/rpart/index.html
+
+- Mirza, N. (2021). Performance evaluation and comparative analysis of different machine learning algorithms in predicting cardiovascular disease. ResearchGate. https://www.researchgate.net/profile/Mirza-Nishat/publication/351706115_Performance_Evaluation_and_Comparative_Analysis_of_Different_Machine_Learning
+_Algorithms_in_Predicting_Cardiovascular_Disease/links/60a54974a6fdcc3f30c9eed1/Performance-Evaluation-and-Comparative-Analysis-of-
+Different-Machine-Learning-Algorithms-in-Predicting-Cardiovascular-Disease.pdf
